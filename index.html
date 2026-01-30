@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Cropper for LLM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖼️ Image Cropper for LLM</h1>
+            <p class="subtitle">Cắt ảnh thông minh để tối ưu cho các mô hình ngôn ngữ lớn</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <span class="upload-icon">📁</span>
+                        <p>Kéo thả ảnh vào đây hoặc <span class="browse-link">chọn file</span></p>
+                        <p class="upload-hint">Hỗ trợ: JPG, PNG, WebP, GIF</p>
+                    </div>
+                </div>
+                <div class="image-info" id="imageInfo" style="display: none;">
+                    <span id="imageName"></span>
+                    <span id="imageSize"></span>
+                    <button class="btn-remove" id="removeImage">✕</button>
+                </div>
+            </section>
+
+            <!-- Preview Original -->
+            <section class="preview-original" id="previewOriginal" style="display: none;">
+                <h2>Ảnh gốc</h2>
+                <div class="original-container">
+                    <img id="originalImage" src="" alt="Original">
+                    <div class="grid-overlay" id="gridOverlay"></div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="settings-section" id="settingsSection" style="display: none;">
+                <h2>⚙️ Cài đặt cắt ảnh</h2>
+                
+                <div class="settings-grid">
+                    <!-- Crop Mode -->
+                    <div class="setting-group">
+                        <label>Chế độ cắt</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="cropMode" value="grid" checked>
+                                <span>Theo Grid</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="cropMode" value="pixel">
+                                <span>Theo Pixel</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Grid Settings -->
+                    <div class="setting-group" id="gridSettings">
+                        <label>Số ô lưới</label>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Cột</label>
+                                <input type="number" id="gridCols" value="2" min="1" max="10">
+                            </div>
+                            <span class="separator">×</span>
+                            <div class="input-group">
+                                <label>Hàng</label>
+                                <input type="number" id="gridRows" value="2" min="1" max="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pixel Settings -->
+                    <div class="setting-group" id="pixelSettings" style="display: none;">
+                        <label>Kích thước mỗi ảnh (px)</label>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Rộng</label>
+                                <input type="number" id="tileWidth" value="512" min="1">
+                            </div>
+                            <span class="separator">×</span>
+                            <div class="input-group">
+                                <label>Cao</label>
+                                <input type="number" id="tileHeight" value="512" min="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overlap Settings -->
+                    <div class="setting-group">
+                        <label>Overlap (chồng lấn)</label>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Giá trị</label>
+                                <input type="number" id="overlapValue" value="0" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Đơn vị</label>
+                                <select id="overlapUnit">
+                                    <option value="px">Pixel (px)</option>
+                                    <option value="percent">Phần trăm (%)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Format -->
+                    <div class="setting-group">
+                        <label>Định dạng xuất</label>
+                        <select id="outputFormat">
+                            <option value="png">PNG</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="webp">WebP</option>
+                        </select>
+                    </div>
+
+                    <!-- Quality (for JPEG/WebP) -->
+                    <div class="setting-group" id="qualityGroup">
+                        <label>Chất lượng: <span id="qualityValue">90</span>%</label>
+                        <input type="range" id="quality" min="10" max="100" value="90">
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="cropBtn">✂️ Cắt ảnh</button>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h2>📋 Kết quả</h2>
+                
+                <!-- Stats -->
+                <div class="stats-bar">
+                    <div class="stat">
+                        <span class="stat-label">Tổng số ảnh:</span>
+                        <span class="stat-value" id="totalTiles">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Kích thước mỗi ảnh:</span>
+                        <span class="stat-value" id="tileSize">0 × 0</span>
+                    </div>
+                </div>
+
+                <!-- Cropped Images Preview -->
+                <div class="cropped-grid" id="croppedGrid"></div>
+
+                <!-- LLM Prompt Section -->
+                <div class="prompt-section">
+                    <h3>💡 Prompt gợi ý cho LLM</h3>
+                    <div class="prompt-options">
+                        <label>Ngôn ngữ:</label>
+                        <select id="promptLanguage">
+                            <option value="vi">Tiếng Việt</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                    <div class="prompt-box">
+                        <pre id="llmPrompt"></pre>
+                        <button class="btn-copy" id="copyPrompt" title="Sao chép">📋</button>
+                    </div>
+                </div>
+
+                <!-- Download Section -->
+                <div class="download-section">
+                    <button class="btn-primary" id="downloadAll">📥 Tải tất cả ảnh (ZIP)</button>
+                    <button class="btn-secondary" id="downloadPrompt">📄 Tải prompt (.txt)</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Made with ❤️ for LLM users</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
