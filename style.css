@@ -138,18 +138,142 @@ section h2 {
     opacity: 0.8;
 }
 
+/* Image List for Multiple Images */
+.image-list {
+    margin-top: 1rem;
+    background: var(--bg-input);
+    border-radius: var(--radius);
+    padding: 1rem;
+}
+
+.image-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+}
+
+.image-thumbnails {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.thumbnail-item {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.thumbnail-item:hover {
+    border-color: var(--primary);
+}
+
+.thumbnail-item.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+}
+
+.thumbnail-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thumbnail-item .remove-thumb {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--danger);
+    color: white;
+    border: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thumbnail-item:hover .remove-thumb {
+    opacity: 1;
+}
+
+.btn-danger {
+    background: var(--danger);
+}
+
+/* Preview Header */
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.preview-header h2 {
+    margin-bottom: 0;
+}
+
+.image-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-nav {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.btn-nav:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.current-image-name {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
 /* Preview Original */
+.preview-original {
+    overflow: auto;
+    max-height: 80vh;
+}
+
 .original-container {
     position: relative;
-    display: inline-block;
-    max-width: 100%;
-    overflow: hidden;
+    display: block;
+    min-width: 100%;
+    overflow: visible;
     border-radius: var(--radius);
 }
 
 .original-container img {
-    max-width: 100%;
-    max-height: 500px;
+    width: 100%;
+    height: auto;
     display: block;
     border-radius: var(--radius);
 }
@@ -179,6 +303,88 @@ section h2 {
     height: 2px;
 }
 
+/* Manual Lines */
+.manual-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.manual-line {
+    position: absolute;
+    background: #22c55e;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.2s;
+    z-index: 10;
+}
+
+.manual-line:hover {
+    background: #ef4444;
+}
+
+.manual-line.horizontal {
+    width: 100%;
+    height: 3px;
+    left: 0;
+}
+
+.manual-line.vertical {
+    height: 100%;
+    width: 3px;
+    top: 0;
+}
+
+.manual-line::after {
+    content: '×';
+    position: absolute;
+    background: #ef4444;
+    color: white;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.manual-line.horizontal::after {
+    right: 5px;
+    top: -7px;
+}
+
+.manual-line.vertical::after {
+    top: 5px;
+    left: -7px;
+}
+
+.manual-line:hover::after {
+    opacity: 1;
+}
+
+/* Preview Hint */
+.preview-hint {
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--text-muted);
+    margin-left: 0.5rem;
+}
+
+/* Clickable container for manual mode */
+.original-container.manual-mode {
+    cursor: crosshair;
+}
+
+.original-container.manual-mode img {
+    pointer-events: none;
+}
+
 /* Settings */
 .settings-grid {
     display: grid;
@@ -200,7 +406,8 @@ section h2 {
 
 .radio-group {
     display: flex;
-    gap: 1rem;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .radio-label {
@@ -212,6 +419,12 @@ section h2 {
     background: var(--bg-input);
     border-radius: 8px;
     transition: all 0.2s;
+    font-size: 0.9rem;
+}
+
+.radio-label.small {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
 }
 
 .radio-label:has(input:checked) {
@@ -220,6 +433,39 @@ section h2 {
 
 .radio-label input {
     accent-color: var(--primary);
+}
+
+.setting-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.setting-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.manual-controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.btn-small {
+    padding: 0.4rem 0.75rem;
+    background: var(--danger);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: opacity 0.2s;
+}
+
+.btn-small:hover {
+    opacity: 0.8;
 }
 
 .input-row {

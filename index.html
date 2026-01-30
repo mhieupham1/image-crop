@@ -17,27 +17,39 @@
             <!-- Upload Section -->
             <section class="upload-section">
                 <div class="upload-area" id="uploadArea">
-                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <input type="file" id="imageInput" accept="image/*" multiple hidden>
                     <div class="upload-content">
                         <span class="upload-icon">📁</span>
                         <p>Kéo thả ảnh vào đây hoặc <span class="browse-link">chọn file</span></p>
-                        <p class="upload-hint">Hỗ trợ: JPG, PNG, WebP, GIF</p>
+                        <p class="upload-hint">Hỗ trợ: JPG, PNG, WebP, GIF (có thể chọn nhiều ảnh)</p>
                     </div>
                 </div>
-                <div class="image-info" id="imageInfo" style="display: none;">
-                    <span id="imageName"></span>
-                    <span id="imageSize"></span>
-                    <button class="btn-remove" id="removeImage">✕</button>
+                <!-- Image List -->
+                <div class="image-list" id="imageList" style="display: none;">
+                    <div class="image-list-header">
+                        <span>📷 Danh sách ảnh (<span id="imageCount">0</span>)</span>
+                        <button class="btn-small btn-danger" id="removeAllImages">🗑️ Xóa tất cả</button>
+                    </div>
+                    <div class="image-thumbnails" id="imageThumbnails"></div>
                 </div>
             </section>
 
             <!-- Preview Original -->
             <section class="preview-original" id="previewOriginal" style="display: none;">
-                <h2>Ảnh gốc</h2>
-                <div class="original-container">
+                <div class="preview-header">
+                    <h2>Ảnh gốc <span class="preview-hint" id="previewHint"></span></h2>
+                    <div class="image-nav" id="imageNav" style="display: none;">
+                        <button class="btn-nav" id="prevImage">◀</button>
+                        <span id="currentImageIndex">1</span> / <span id="totalImages">1</span>
+                        <button class="btn-nav" id="nextImage">▶</button>
+                    </div>
+                </div>
+                <div class="original-container" id="originalContainer">
                     <img id="originalImage" src="" alt="Original">
                     <div class="grid-overlay" id="gridOverlay"></div>
+                    <div class="manual-lines" id="manualLines"></div>
                 </div>
+                <p class="current-image-name" id="currentImageName"></p>
             </section>
 
             <!-- Settings Section -->
@@ -46,16 +58,28 @@
                 
                 <div class="settings-grid">
                     <!-- Crop Mode -->
-                    <div class="setting-group">
+                    <div class="setting-group full-width">
                         <label>Chế độ cắt</label>
                         <div class="radio-group">
                             <label class="radio-label">
                                 <input type="radio" name="cropMode" value="grid" checked>
-                                <span>Theo Grid</span>
+                                <span>🔲 Grid</span>
                             </label>
                             <label class="radio-label">
                                 <input type="radio" name="cropMode" value="pixel">
-                                <span>Theo Pixel</span>
+                                <span>📐 Pixel</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="cropMode" value="horizontal">
+                                <span>➖ Ngang</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="cropMode" value="vertical">
+                                <span>➕ Dọc</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="cropMode" value="manual">
+                                <span>✋ Thủ công</span>
                             </label>
                         </div>
                     </div>
@@ -89,6 +113,37 @@
                                 <label>Cao</label>
                                 <input type="number" id="tileHeight" value="512" min="1">
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Settings -->
+                    <div class="setting-group" id="horizontalSettings" style="display: none;">
+                        <label>Số phần chia ngang</label>
+                        <input type="number" id="horizontalParts" value="2" min="2" max="20">
+                        <p class="setting-hint">Chia ảnh thành các dải ngang</p>
+                    </div>
+
+                    <!-- Vertical Settings -->
+                    <div class="setting-group" id="verticalSettings" style="display: none;">
+                        <label>Số phần chia dọc</label>
+                        <input type="number" id="verticalParts" value="2" min="2" max="20">
+                        <p class="setting-hint">Chia ảnh thành các dải dọc</p>
+                    </div>
+
+                    <!-- Manual Settings -->
+                    <div class="setting-group full-width" id="manualSettings" style="display: none;">
+                        <label>Hướng dẫn cắt thủ công</label>
+                        <p class="setting-hint">👆 Click vào ảnh để thêm đường cắt. Click vào đường cắt để xóa.</p>
+                        <div class="manual-controls">
+                            <label class="radio-label small">
+                                <input type="radio" name="manualDirection" value="horizontal" checked>
+                                <span>➖ Đường ngang</span>
+                            </label>
+                            <label class="radio-label small">
+                                <input type="radio" name="manualDirection" value="vertical">
+                                <span>| Đường dọc</span>
+                            </label>
+                            <button class="btn-small" id="clearLines">🗑️ Xóa tất cả</button>
                         </div>
                     </div>
 
